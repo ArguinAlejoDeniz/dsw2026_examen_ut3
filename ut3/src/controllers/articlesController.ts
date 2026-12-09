@@ -36,14 +36,23 @@ export function create(req: Request, res: Response, next: NextFunction): void {
 
   try {
     const { title, description } = req.body;
-    if (!title || typeof title !== 'string') {
-      throw new AppError(400, 'Missing required field: title', 'BAD_REQUEST');
+        if (description === 'ERROR') {
+      throw new AppErrorDescription(
+        400,
+        'Description must not contain ERROR',
+        'INVALID_DESCRIPTION',
+      );
     }
+    // Usar una descripción predeterminada si está vacía o no existe.
+    const finalDescription =
+      typeof description === 'string' && description.trim() !== ''
+        ? description.trim()
+        : 'Sin descripción';
+
     const article = articlesService.create(
       title.trim(),
-      typeof description === 'string' ? description.trim() : '',
+      finalDescription,
     );
-
     
 
     console.log('[5] Respuesta preparada: 201', req.requestId, { data: article });
@@ -60,19 +69,6 @@ export function update(req: Request, res: Response, next: NextFunction): void {
     const article = articlesService.update(String(req.params.articleId), { title, description });
     if (!article) {
       throw new AppError(404, `Article with id '${req.params.articleId}' not found`, 'NOT_FOUND');
-    }
-    res.json({ data: article });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export function comprobate(req: Request, res: Response, next: NextFunction): void {
-  try {
-    const { description } = req.body;
-    const article = articlesService.comprobate(String(req.params.articleId), { description });
-     if (description !== 'ERRROR'){
-      throw new AppErrorDescription(400, `Description must not contain ERROR`, 'INVALID_DESCRIPTION');
     }
     res.json({ data: article });
   } catch (err) {
