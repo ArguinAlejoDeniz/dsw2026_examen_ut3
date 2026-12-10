@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import express from 'express';
 import type { Application } from 'express';
 
+import { maintenance } from './middlewares/maintenance.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { logger } from './middlewares/logger.js';
 import { notFound } from './middlewares/notFound.js';
@@ -19,14 +20,8 @@ export function createApp(): Application {
 
   app.use(requestId); // first: everything after it can read req.requestId
   app.use(logger);
+  app.use(maintenance);
   app.use(express.json());
-
-  app.use((req, _res, next) => {
-    if (env.DEPURACION === 1) {
-      console.log('[3] JSON procesado', req.requestId, req.body);
-    }
-    next();
-  });
 
   app.use('/health', healthRouter);
   app.use('/api/v1/articles', articlesRouter);
